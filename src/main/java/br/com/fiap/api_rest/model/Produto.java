@@ -1,5 +1,6 @@
 package br.com.fiap.api_rest.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -21,7 +22,9 @@ public class Produto {
     @Column(name = "data_validade")
     private LocalDate expiracao;
     private Categoria categoria;
-    private int estoque;
+    @JsonIgnore
+    @OneToMany(mappedBy = "produto")
+    private List<Estoque> estoques;
     @ManyToMany(mappedBy = "produtos")
     private List<Pedido> pedidos;
 
@@ -61,16 +64,16 @@ public class Produto {
         return categoria;
     }
 
-    public int getEstoque() {
-        return estoque;
-    }
-
-    public void setEstoque(int estoque) {
-        this.estoque = estoque;
-    }
-
     public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
+    }
+
+    public List<Estoque> getEstoques() {
+        return estoques;
+    }
+
+    public void setEstoques(List<Estoque> estoques) {
+        this.estoques = estoques;
     }
 
     public List<Pedido> getPedidos() {
