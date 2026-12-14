@@ -19,7 +19,7 @@ public class Localidade {
     private String cep;
     private boolean ativo = true;
     @JsonIgnore
-    @OneToMany(mappedBy = "localidade")
+    @OneToMany(mappedBy = "localidade", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Estoque> estoques;
 
     public UUID getId() {

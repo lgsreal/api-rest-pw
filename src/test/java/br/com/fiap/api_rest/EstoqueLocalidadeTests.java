@@ -181,6 +181,31 @@ class EstoqueLocalidadeTests {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void devePermitirExcluirProdutoELocalidadeComEstoquesAssociados() throws Exception {
+        Produto produto1 = criarProduto("Mouse", new BigDecimal("99.90"));
+        Produto produto2 = criarProduto("Headset", new BigDecimal("199.90"));
+        Localidade sp = criarLocalidade("CD São Paulo", "São Paulo", "SP");
+
+        mockMvc.perform(post("/estoques")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(new EstoqueRequest(produto1.getId(), sp.getId(), 5))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/estoques")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(new EstoqueRequest(produto2.getId(), sp.getId(), 3))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(delete("/produtos/{id}", produto1.getId()))
+                .andExpect(status().isOk());
+        assertThat(estoqueRepository.findByProdutoId(produto1.getId())).isEmpty();
+
+        mockMvc.perform(delete("/localidades/{id}", sp.getId()))
+                .andExpect(status().isNoContent());
+        assertThat(estoqueRepository.findByLocalidadeId(sp.getId())).isEmpty();
+    }
+
     private Produto criarProduto(String nome, BigDecimal preco) {
         Produto produto = new Produto();
         produto.setNome(nome);
