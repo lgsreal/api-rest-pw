@@ -197,6 +197,14 @@ class EstoqueLocalidadeTests {
                         .content(jsonMapper.writeValueAsString(new EstoqueRequest(produto2.getId(), sp.getId(), 3))))
                 .andExpect(status().isCreated());
 
+        // Atualizar Produto via PUT /produtos não deve apagar estoques associados
+        produto1.setNome("Mouse Gamer");
+        mockMvc.perform(put("/produtos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(produto1)))
+                .andExpect(status().isCreated());
+        assertThat(estoqueRepository.findByProdutoId(produto1.getId())).hasSize(1);
+
         mockMvc.perform(delete("/produtos/{id}", produto1.getId()))
                 .andExpect(status().isOk());
         assertThat(estoqueRepository.findByProdutoId(produto1.getId())).isEmpty();

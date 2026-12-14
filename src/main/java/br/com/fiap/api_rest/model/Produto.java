@@ -23,7 +23,7 @@ public class Produto {
     private LocalDate expiracao;
     private Categoria categoria;
     @JsonIgnore
-    @OneToMany(mappedBy = "produto", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "produto", cascade = CascadeType.REMOVE)
     private List<Estoque> estoques;
     @ManyToMany(mappedBy = "produtos")
     private List<Pedido> pedidos;
